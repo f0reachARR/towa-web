@@ -1,15 +1,15 @@
 import { IconShieldLock } from '@tabler/icons-react';
 
-import { invalidatePath } from '@/shared/api/client';
 import type { Feature } from '@/shared/feature';
 
-const refetch: NonNullable<Feature['events']>[string] = (_, { queryClient }) => {
-  void invalidatePath(queryClient, '/api/v1/egress/{kind}');
-  void invalidatePath(queryClient, '/api/v1/credentials');
-};
+import { refetchEgress } from './api';
+
+// credential.login_* もここに来る (始めたログインの状態を読み直す)。
+const refetch: NonNullable<Feature['events']>[string] = (_, { queryClient }) =>
+  refetchEgress(queryClient);
 
 export const egressFeature: Feature = {
   name: 'egress',
-  nav: [{ to: '/egress', label: 'Egress', icon: IconShieldLock }],
-  events: { 'egress.': refetch, 'credential.': refetch, resync: refetch },
+  nav: [{ to: '/egress', label: 'Egress', order: 70, icon: IconShieldLock }],
+  events: { 'egress.': refetch, 'credential.': refetch, 'oauth_app.': refetch, resync: refetch },
 };
