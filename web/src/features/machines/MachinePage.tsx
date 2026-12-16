@@ -1,4 +1,4 @@
-import { Card, Code, Group, SimpleGrid, Stack, Table, Text, Title } from '@mantine/core';
+import { Card, Code, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 
@@ -7,8 +7,10 @@ import { absoluteTime, relativeTime } from '@/shared/lib/time';
 import { QueryState } from '@/shared/ui/QueryState';
 import { AnchorLink } from '@/shared/ui/links';
 
-import { type Machine, leasesQuery, machineQuery } from './api';
+import { type Machine, machineQuery } from './api';
+import { Leases } from './Leases';
 import { MachineActions } from './MachineActions';
+import { MachinePolicy } from './MachinePolicy';
 import { SharedWith } from './SharedWith';
 import { StateBadge } from './StateBadge';
 
@@ -22,34 +24,6 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
         {children}
       </Text>
     </div>
-  );
-}
-
-function Leases({ id }: { id: string }) {
-  const { data, isPending, error } = useQuery(leasesQuery(id));
-  const leases = data?.leases ?? [];
-  if (leases.length === 0) {
-    return <QueryState pending={isPending} error={error} empty emptyText="No leases" />;
-  }
-  return (
-    <Table>
-      <Table.Thead>
-        <Table.Tr>
-          <Table.Th>Holder</Table.Th>
-          <Table.Th>Note</Table.Th>
-          <Table.Th>Expires</Table.Th>
-        </Table.Tr>
-      </Table.Thead>
-      <Table.Tbody>
-        {leases.map((l) => (
-          <Table.Tr key={l.id}>
-            <Table.Td>{l.holder}</Table.Td>
-            <Table.Td>{l.note}</Table.Td>
-            <Table.Td>{relativeTime(l.expires_ms)}</Table.Td>
-          </Table.Tr>
-        ))}
-      </Table.Tbody>
-    </Table>
   );
 }
 
@@ -126,6 +100,12 @@ export function MachinePage({
       <MachineActions machine={m} />
       <Card withBorder>
         <Details m={m} />
+      </Card>
+      <Card withBorder>
+        <Title order={4} mb="xs">
+          Suspend and restore
+        </Title>
+        <MachinePolicy key={`${m.idle_suspend_secs}:${m.restore_policy}`} machine={m} />
       </Card>
       <Card withBorder>
         <Title order={4} mb="xs">

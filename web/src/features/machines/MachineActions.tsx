@@ -1,5 +1,6 @@
 import { Alert, Button, Group, Modal, Stack, Text } from '@mantine/core';
 import {
+  IconCamera,
   IconPlayerPause,
   IconPlayerPlay,
   IconPlayerStop,
@@ -14,6 +15,8 @@ import { type Schemas, errorMessage, fetchClient } from '@/shared/api/client';
 import { ButtonLink } from '@/shared/ui/links';
 
 import { type Machine, refetchMachines } from './api';
+import { canCommit } from './bodies';
+import { CommitMachine } from './CommitMachine';
 
 type Desired = Schemas['DesiredState'];
 
@@ -25,6 +28,7 @@ export function MachineActions({ machine }: { machine: Machine }) {
   const [error, setError] = useState<string>();
   const [pending, setPending] = useState<Desired>();
   const [confirming, setConfirming] = useState(false);
+  const [committing, setCommitting] = useState(false);
   const ifMatch = String(machine.generation);
 
   const setDesired = async (desired: Desired) => {
@@ -97,6 +101,15 @@ export function MachineActions({ machine }: { machine: Machine }) {
           Stop
         </Button>
         <Button
+          variant="default"
+          leftSection={<IconCamera size={16} />}
+          disabled={!canCommit(machine)}
+          title={canCommit(machine) ? undefined : 'Stop the machine first'}
+          onClick={() => setCommitting(true)}
+        >
+          Commit
+        </Button>
+        <Button
           color="red"
           variant="light"
           leftSection={<IconTrash size={16} />}
@@ -125,6 +138,7 @@ export function MachineActions({ machine }: { machine: Machine }) {
           </Group>
         </Stack>
       </Modal>
+      <CommitMachine machine={machine} opened={committing} onClose={() => setCommitting(false)} />
     </Stack>
   );
 }

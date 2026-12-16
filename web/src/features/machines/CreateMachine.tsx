@@ -18,7 +18,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 
 import { type Schemas, errorMessage, fetchClient } from '@/shared/api/client';
-import { GiB, formatBytes } from '@/shared/lib/bytes';
+import { GiB, MiB, formatBytes } from '@/shared/lib/bytes';
 
 import { refetchMachines, templatesQuery } from './api';
 
@@ -44,8 +44,9 @@ export function toCreateBody(v: Values): Schemas['MachineCreate'] {
   if (v.override) {
     body.resources = {
       vcpus: v.vcpus,
-      memory_bytes: Math.round(v.memory_gib * GiB),
-      disk_bytes: Math.round(v.disk_gib * GiB),
+      // towa は MiB の倍数しか受けない。
+      memory_bytes: Math.round((v.memory_gib * GiB) / MiB) * MiB,
+      disk_bytes: Math.round((v.disk_gib * GiB) / MiB) * MiB,
     };
   }
   if (v.idle_suspend_mins !== '') body.idle_suspend_secs = v.idle_suspend_mins * 60;

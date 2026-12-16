@@ -7,7 +7,13 @@ import { refetchMachines } from './api';
 export const machinesFeature: Feature = {
   name: 'machines',
   nav: [
-    { to: '/projects/$project/machines', label: 'Machines', icon: IconServer, needsProject: true },
+    {
+      to: '/projects/$project/machines',
+      label: 'Machines',
+      order: 10,
+      icon: IconServer,
+      needsProject: true,
+    },
   ],
   events: {
     'machine.': (_, { queryClient }) => refetchMachines(queryClient),

@@ -20,6 +20,12 @@ export const templatesQuery = (project: string) =>
 export const leasesQuery = (id: string) =>
   api.queryOptions('get', '/api/v1/machines/{id}/leases', { params: { path: { id } } });
 
+// commit のタグの候補。
+export const imageTagsQuery = (project: string) =>
+  api.queryOptions('get', '/api/v1/projects/{project}/image-tags', {
+    params: { path: { project } },
+  });
+
 export function refetchMachines(queryClient: QueryClient): void {
   void invalidatePath(queryClient, '/api/v1/projects/{project}/machines');
   void invalidatePath(queryClient, '/api/v1/machines/{id}');
