@@ -95,7 +95,14 @@ function Details({ m }: { m: Machine }) {
   );
 }
 
-export function MachinePage({ id }: { id: string }) {
+// `sections` はほかの機能の欄 (egress など)。ルートが組む。
+export function MachinePage({
+  id,
+  sections,
+}: {
+  id: string;
+  sections?: (machine: Machine) => ReactNode;
+}) {
   const { data: m, isPending, error } = useQuery(machineQuery(id));
   if (!m) {
     return <QueryState pending={isPending} error={error} empty emptyText="No such machine" />;
@@ -132,6 +139,7 @@ export function MachinePage({ id }: { id: string }) {
         </Title>
         <Leases id={m.id} />
       </Card>
+      {sections?.(m)}
     </Stack>
   );
 }
