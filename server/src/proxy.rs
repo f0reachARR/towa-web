@@ -3,7 +3,7 @@
 
 use axum::body::Body;
 use axum::extract::{Request, State};
-use axum::http::{HeaderName, Method, StatusCode, header};
+use axum::http::{HeaderName, StatusCode, header};
 use axum::response::Response;
 use futures_util::StreamExt;
 
@@ -31,26 +31,6 @@ const PASSED_DOWN: [HeaderName; 3] = [
     header::RETRY_AFTER,
 ];
 
-/// Whether a cookie session may make this request (docs/design.md, 中継). Reads all pass; of the
-/// changes, only those the UI makes: a machine's creation, change, deletion and sharing. An XSS
-/// in the UI then cannot turn a session into lasting access (a token, a principal, a Credential,
-/// a project member, a webhook, an egress grant) or change egress; those stay with the CLI.
-fn allowed(method: &Method, path: &str) -> bool {
-    if matches!(*method, Method::GET | Method::HEAD) {
-        return true;
-    }
-    let segments: Vec<&str> = path.trim_start_matches('/').split('/').collect();
-    if segments.iter().any(|s| s.is_empty()) {
-        return false;
-    }
-    matches!(
-        (method, segments.as_slice()),
-        (&Method::POST, ["v1", "projects", _, "machines"])
-            | (&Method::PATCH | &Method::DELETE, ["v1", "machines", _])
-            | (&Method::PUT, ["v1", "machines", _, "shared-with"])
-    )
-}
-
 pub async fn relay(
     State(s): State<app::State>,
     session: Session,
@@ -68,8 +48,8 @@ pub async fn relay(
         url.push('?');
         url.push_str(q);
     }
-    // Judged on the path as it will be sent: parsing resolves `.` and `..` segments, so
-    // `/v1/x/../tokens` is `/v1/tokens` here as it is at towa-api.
+    // Judged on the path as it will be sent: parsing resolves `.` and `..` segments, so a
+    // request cannot leave `/v1/` by them.
     let url = reqwest::Url::parse(&url).map_err(|_| WebError::invalid("not a valid path"))?;
     let base_path = reqwest::Url::parse(&s.upstream.base)
         .map(|b| b.path().trim_end_matches('/').to_owned())
@@ -77,11 +57,6 @@ pub async fn relay(
     let sent = url.path().strip_prefix(&base_path).unwrap_or(url.path());
     if !sent.starts_with("/v1/") {
         return Err(WebError::not_found());
-    }
-    if !allowed(&parts.method, sent) {
-        return Err(WebError::denied(
-            "the web UI does not make this change; use the CLI",
-        ));
     }
     let body = axum::body::to_bytes(body, MAX_BODY)
         .await
@@ -126,27 +101,4 @@ pub async fn relay(
     let body = resp.bytes_stream().take_until(Box::pin(until_ended));
     out.body(Body::from_stream(body))
         .map_err(WebError::upstream)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn allows_only_the_changes_the_ui_makes() {
-        assert!(allowed(&Method::GET, "/v1/tokens"));
-        assert!(allowed(&Method::POST, "/v1/projects/p/machines"));
-        assert!(allowed(&Method::PATCH, "/v1/machines/m"));
-        assert!(allowed(&Method::DELETE, "/v1/machines/m"));
-        assert!(allowed(&Method::PUT, "/v1/machines/m/shared-with"));
-        assert!(!allowed(&Method::POST, "/v1/tokens"));
-        assert!(!allowed(&Method::POST, "/v1/principals"));
-        assert!(!allowed(&Method::POST, "/v1/credentials"));
-        assert!(!allowed(&Method::PUT, "/v1/projects/p/members/x"));
-        assert!(!allowed(&Method::POST, "/v1/projects/p/webhooks"));
-        assert!(!allowed(&Method::POST, "/v1/machines/m/egress/grants"));
-        assert!(!allowed(&Method::PUT, "/v1/egress/profiles/x"));
-        assert!(!allowed(&Method::POST, "/v1/projects//machines"));
-        assert!(!allowed(&Method::DELETE, "/v1/tokens/tok_1"));
-    }
 }

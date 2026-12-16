@@ -42,7 +42,7 @@ export function LoginPage({ onSignedIn }: { onSignedIn: () => void }) {
             <Title order={2}>towa</Title>
             <Text size="sm" c="dimmed">
               Sign in with a towa token (<Code>towa_…</Code>). Make a narrowed one with{' '}
-              <Code>towa token create</Code>; this page cannot make tokens.
+              <Code>towa token create</Code>.
             </Text>
             {error && (
               <Alert color="red" title="Could not sign in">
