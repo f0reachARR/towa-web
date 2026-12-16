@@ -1,16 +1,23 @@
-import { IconFolders } from '@tabler/icons-react';
+import { IconFolders, IconSettings } from '@tabler/icons-react';
 
-import { invalidatePath } from '@/shared/api/client';
 import type { Feature } from '@/shared/feature';
+
+import { refetchProjects } from './api';
 
 export const projectsFeature: Feature = {
   name: 'projects',
-  nav: [{ to: '/projects', label: 'Projects', icon: IconFolders }],
-  events: {
-    'project.': (_, { queryClient }) => {
-      void invalidatePath(queryClient, '/api/v1/projects');
-      void invalidatePath(queryClient, '/api/v1/projects/{project}/members');
+  nav: [
+    { to: '/projects', label: 'Projects', order: 50, icon: IconFolders },
+    {
+      to: '/projects/$project/settings',
+      label: 'Project settings',
+      order: 55,
+      icon: IconSettings,
+      needsProject: true,
     },
-    resync: (_, { queryClient }) => void invalidatePath(queryClient, '/api/v1/projects'),
+  ],
+  events: {
+    'project.': (_, { queryClient }) => refetchProjects(queryClient),
+    resync: (_, { queryClient }) => refetchProjects(queryClient),
   },
 };
