@@ -18,6 +18,8 @@ export interface NavItem {
   icon: ComponentType<{ size?: number }>;
   // 選んでいる Project がなければ出さない。
   needsProject?: boolean;
+  // 並びの順 (小さいほど前)。省くと機能の順のまま、ほかの項目のあとに置く。
+  order?: number;
 }
 
 export interface Feature {

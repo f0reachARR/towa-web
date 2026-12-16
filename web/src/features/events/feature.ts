@@ -8,6 +8,6 @@ const refetch: NonNullable<Feature['events']>[string] = (_, { queryClient }) =>
 
 export const eventsFeature: Feature = {
   name: 'events',
-  nav: [{ to: '/events', label: 'Events', icon: IconActivity }],
+  nav: [{ to: '/events', label: 'Events', order: 40, icon: IconActivity }],
   events: { '': refetch, resync: refetch },
 };

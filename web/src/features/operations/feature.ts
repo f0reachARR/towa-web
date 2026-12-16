@@ -12,6 +12,7 @@ export const operationsFeature: Feature = {
     {
       to: '/projects/$project/operations',
       label: 'Operations',
+      order: 30,
       icon: IconListCheck,
       needsProject: true,
     },
