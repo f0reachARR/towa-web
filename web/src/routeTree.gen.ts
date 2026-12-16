@@ -12,15 +12,19 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppAdminRouteImport } from './routes/_app/admin'
 import { Route as AppEgressRouteImport } from './routes/_app/egress'
 import { Route as AppEventsRouteImport } from './routes/_app/events'
 import { Route as AppNodesRouteImport } from './routes/_app/nodes'
+import { Route as AppTokensRouteImport } from './routes/_app/tokens'
 import { Route as AppProjectsIndexRouteImport } from './routes/_app/projects/index'
 import { Route as AppMachinesIdIndexRouteImport } from './routes/_app/machines/$id/index'
 import { Route as AppMachinesIdTerminalRouteImport } from './routes/_app/machines/$id/terminal'
 import { Route as AppProjectsProjectImagesRouteImport } from './routes/_app/projects/$project/images'
 import { Route as AppProjectsProjectMachinesRouteImport } from './routes/_app/projects/$project/machines'
 import { Route as AppProjectsProjectOperationsRouteImport } from './routes/_app/projects/$project/operations'
+import { Route as AppProjectsProjectSettingsRouteImport } from './routes/_app/projects/$project/settings'
+import { Route as AppProjectsProjectWebhooksRouteImport } from './routes/_app/projects/$project/webhooks'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -36,6 +40,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAdminRoute = AppAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppEgressRoute = AppEgressRouteImport.update({
   id: '/egress',
   path: '/egress',
@@ -49,6 +58,11 @@ const AppEventsRoute = AppEventsRouteImport.update({
 const AppNodesRoute = AppNodesRouteImport.update({
   id: '/nodes',
   path: '/nodes',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTokensRoute = AppTokensRouteImport.update({
+  id: '/tokens',
+  path: '/tokens',
   getParentRoute: () => AppRoute,
 } as any)
 const AppProjectsIndexRoute = AppProjectsIndexRouteImport.update({
@@ -84,46 +98,70 @@ const AppProjectsProjectOperationsRoute =
     path: '/projects/$project/operations',
     getParentRoute: () => AppRoute,
   } as any)
+const AppProjectsProjectSettingsRoute =
+  AppProjectsProjectSettingsRouteImport.update({
+    id: '/projects/$project/settings',
+    path: '/projects/$project/settings',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppProjectsProjectWebhooksRoute =
+  AppProjectsProjectWebhooksRouteImport.update({
+    id: '/projects/$project/webhooks',
+    path: '/projects/$project/webhooks',
+    getParentRoute: () => AppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/login': typeof LoginRoute
+  '/admin': typeof AppAdminRoute
   '/egress': typeof AppEgressRoute
   '/events': typeof AppEventsRoute
   '/nodes': typeof AppNodesRoute
+  '/tokens': typeof AppTokensRoute
   '/projects/': typeof AppProjectsIndexRoute
   '/machines/$id/terminal': typeof AppMachinesIdTerminalRoute
   '/projects/$project/images': typeof AppProjectsProjectImagesRoute
   '/projects/$project/machines': typeof AppProjectsProjectMachinesRoute
   '/projects/$project/operations': typeof AppProjectsProjectOperationsRoute
+  '/projects/$project/settings': typeof AppProjectsProjectSettingsRoute
+  '/projects/$project/webhooks': typeof AppProjectsProjectWebhooksRoute
   '/machines/$id/': typeof AppMachinesIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
+  '/admin': typeof AppAdminRoute
   '/egress': typeof AppEgressRoute
   '/events': typeof AppEventsRoute
   '/nodes': typeof AppNodesRoute
+  '/tokens': typeof AppTokensRoute
   '/': typeof AppIndexRoute
   '/projects': typeof AppProjectsIndexRoute
   '/machines/$id/terminal': typeof AppMachinesIdTerminalRoute
   '/projects/$project/images': typeof AppProjectsProjectImagesRoute
   '/projects/$project/machines': typeof AppProjectsProjectMachinesRoute
   '/projects/$project/operations': typeof AppProjectsProjectOperationsRoute
+  '/projects/$project/settings': typeof AppProjectsProjectSettingsRoute
+  '/projects/$project/webhooks': typeof AppProjectsProjectWebhooksRoute
   '/machines/$id': typeof AppMachinesIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
+  '/_app/admin': typeof AppAdminRoute
   '/_app/egress': typeof AppEgressRoute
   '/_app/events': typeof AppEventsRoute
   '/_app/nodes': typeof AppNodesRoute
+  '/_app/tokens': typeof AppTokensRoute
   '/_app/': typeof AppIndexRoute
   '/_app/projects/': typeof AppProjectsIndexRoute
   '/_app/machines/$id/terminal': typeof AppMachinesIdTerminalRoute
   '/_app/projects/$project/images': typeof AppProjectsProjectImagesRoute
   '/_app/projects/$project/machines': typeof AppProjectsProjectMachinesRoute
   '/_app/projects/$project/operations': typeof AppProjectsProjectOperationsRoute
+  '/_app/projects/$project/settings': typeof AppProjectsProjectSettingsRoute
+  '/_app/projects/$project/webhooks': typeof AppProjectsProjectWebhooksRoute
   '/_app/machines/$id/': typeof AppMachinesIdIndexRoute
 }
 export interface FileRouteTypes {
@@ -131,41 +169,53 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/login'
+    | '/admin'
     | '/egress'
     | '/events'
     | '/nodes'
+    | '/tokens'
     | '/projects/'
     | '/machines/$id/terminal'
     | '/projects/$project/images'
     | '/projects/$project/machines'
     | '/projects/$project/operations'
+    | '/projects/$project/settings'
+    | '/projects/$project/webhooks'
     | '/machines/$id/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
+    | '/admin'
     | '/egress'
     | '/events'
     | '/nodes'
+    | '/tokens'
     | '/'
     | '/projects'
     | '/machines/$id/terminal'
     | '/projects/$project/images'
     | '/projects/$project/machines'
     | '/projects/$project/operations'
+    | '/projects/$project/settings'
+    | '/projects/$project/webhooks'
     | '/machines/$id'
   id:
     | '__root__'
     | '/_app'
     | '/login'
+    | '/_app/admin'
     | '/_app/egress'
     | '/_app/events'
     | '/_app/nodes'
+    | '/_app/tokens'
     | '/_app/'
     | '/_app/projects/'
     | '/_app/machines/$id/terminal'
     | '/_app/projects/$project/images'
     | '/_app/projects/$project/machines'
     | '/_app/projects/$project/operations'
+    | '/_app/projects/$project/settings'
+    | '/_app/projects/$project/webhooks'
     | '/_app/machines/$id/'
   fileRoutesById: FileRoutesById
 }
@@ -197,6 +247,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/admin': {
+      id: '/_app/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AppAdminRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/egress': {
       id: '/_app/egress'
       path: '/egress'
@@ -216,6 +273,13 @@ declare module '@tanstack/react-router' {
       path: '/nodes'
       fullPath: '/nodes'
       preLoaderRoute: typeof AppNodesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/tokens': {
+      id: '/_app/tokens'
+      path: '/tokens'
+      fullPath: '/tokens'
+      preLoaderRoute: typeof AppTokensRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/projects/': {
@@ -260,32 +324,54 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProjectsProjectOperationsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/projects/$project/settings': {
+      id: '/_app/projects/$project/settings'
+      path: '/projects/$project/settings'
+      fullPath: '/projects/$project/settings'
+      preLoaderRoute: typeof AppProjectsProjectSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/projects/$project/webhooks': {
+      id: '/_app/projects/$project/webhooks'
+      path: '/projects/$project/webhooks'
+      fullPath: '/projects/$project/webhooks'
+      preLoaderRoute: typeof AppProjectsProjectWebhooksRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
 interface AppRouteChildren {
+  AppAdminRoute: typeof AppAdminRoute
   AppEgressRoute: typeof AppEgressRoute
   AppEventsRoute: typeof AppEventsRoute
   AppNodesRoute: typeof AppNodesRoute
+  AppTokensRoute: typeof AppTokensRoute
   AppIndexRoute: typeof AppIndexRoute
   AppProjectsIndexRoute: typeof AppProjectsIndexRoute
   AppMachinesIdTerminalRoute: typeof AppMachinesIdTerminalRoute
   AppProjectsProjectImagesRoute: typeof AppProjectsProjectImagesRoute
   AppProjectsProjectMachinesRoute: typeof AppProjectsProjectMachinesRoute
   AppProjectsProjectOperationsRoute: typeof AppProjectsProjectOperationsRoute
+  AppProjectsProjectSettingsRoute: typeof AppProjectsProjectSettingsRoute
+  AppProjectsProjectWebhooksRoute: typeof AppProjectsProjectWebhooksRoute
   AppMachinesIdIndexRoute: typeof AppMachinesIdIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAdminRoute: AppAdminRoute,
   AppEgressRoute: AppEgressRoute,
   AppEventsRoute: AppEventsRoute,
   AppNodesRoute: AppNodesRoute,
+  AppTokensRoute: AppTokensRoute,
   AppIndexRoute: AppIndexRoute,
   AppProjectsIndexRoute: AppProjectsIndexRoute,
   AppMachinesIdTerminalRoute: AppMachinesIdTerminalRoute,
   AppProjectsProjectImagesRoute: AppProjectsProjectImagesRoute,
   AppProjectsProjectMachinesRoute: AppProjectsProjectMachinesRoute,
   AppProjectsProjectOperationsRoute: AppProjectsProjectOperationsRoute,
+  AppProjectsProjectSettingsRoute: AppProjectsProjectSettingsRoute,
+  AppProjectsProjectWebhooksRoute: AppProjectsProjectWebhooksRoute,
   AppMachinesIdIndexRoute: AppMachinesIdIndexRoute,
 }
 
