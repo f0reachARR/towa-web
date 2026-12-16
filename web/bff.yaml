@@ -1,0 +1,114 @@
+# towa-web (BFF) が自分で答えるパス (docs/design.md)。`/api/v1/*` は towa の API の中継で、
+# towa の docs/openapi.yaml にある。
+paths:
+  /api/session:
+    get:
+      operationId: showSession
+      summary: セッションのトークンが誰か (towa-api の /v1/whoami をその場で呼ぶ)
+      responses:
+        '200':
+          description: whoami の答え。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WhoAmI'
+        '401':
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: signIn
+      summary: towa のトークンでセッションを始める
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token:
+                  type: string
+      responses:
+        '200':
+          description: セッションの cookie を付けて、whoami の答えを返す。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WhoAmI'
+        '400':
+          $ref: '#/components/responses/Error'
+        '401':
+          $ref: '#/components/responses/Error'
+        '502':
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: signOut
+      summary: セッションを終える (開いている端末も閉じる)
+      responses:
+        '204':
+          description: 終えた。
+  /api/machines/{id}/execs:
+    get:
+      operationId: listExecs
+      summary: マシンの exec の一覧 (データプレーンの ListExecs)。新しいものから
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: exec の一覧。
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [execs]
+                properties:
+                  execs:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ExecInfo'
+        '400':
+          $ref: '#/components/responses/Error'
+        '401':
+          $ref: '#/components/responses/Error'
+        '502':
+          $ref: '#/components/responses/Error'
+components:
+  schemas:
+    ExecInfo:
+      type: object
+      required:
+        [exec_id, argv, argv_truncated, tty, user, cwd, state, started_ms, stdout_end, stderr_end]
+      properties:
+        exec_id:
+          type: string
+        argv:
+          type: array
+          items:
+            type: string
+        argv_truncated:
+          type: boolean
+        tty:
+          type: boolean
+        user:
+          type: string
+        cwd:
+          type: string
+        state:
+          type: string
+          enum: [EXEC_STATE_UNSPECIFIED, EXEC_STATE_RUNNING, EXEC_STATE_EXITED]
+        started_ms:
+          type: integer
+          format: int64
+        stdout_end:
+          type: integer
+          format: int64
+        stderr_end:
+          type: integer
+          format: int64
+        exit_code:
+          type: integer
+        signal:
+          type: integer
